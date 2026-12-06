@@ -1,0 +1,19 @@
+unit: cli-batch-generation
+commit: false
+candidate_splits:
+  - id: "src/viruvi_isda/generator.py:18-100"
+    drivers: [concern_split, execution_model_split]
+    rationale: "The synchronous batch coordinator sequences deterministic catalog generation, two renderer implementations, and optional external persistence; these concerns have distinct output and failure boundaries."
+    source_slice: {file: "src/viruvi_isda/generator.py", lines: [18, 100]}
+  - id: "src/viruvi_isda/repository.py:26-221"
+    drivers: [concern_split, data_ownership_split]
+    rationale: "One adapter owns PostgreSQL truth rows and Alfresco content nodes even though the protocols and transaction guarantees differ."
+    source_slice: {file: "src/viruvi_isda/repository.py", lines: [26, 221]}
+  - id: "src/viruvi_isda/pdf_renderer.py:152-437"
+    drivers: [concern_split, nfr_split]
+    rationale: "PDF layout, font registration, watermarking, page validation, and scan simulation form a format-specific rendering path distinct from editable DOCX output."
+    source_slice: {file: "src/viruvi_isda/pdf_renderer.py", lines: [152, 437]}
+  - id: "src/viruvi_isda/docx_renderer.py:199-294"
+    drivers: [concern_split]
+    rationale: "Editable Word output has its own layout, XML validation, and table/signature construction separate from PDF rendering."
+    source_slice: {file: "src/viruvi_isda/docx_renderer.py", lines: [199, 294]}

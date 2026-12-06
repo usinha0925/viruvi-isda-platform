@@ -1,0 +1,14 @@
+unit: field-manifest-build
+side_effects:
+  - source_loc: "scripts/build_isda_field_manifest.py:19"
+    effect: "Derives JSON Schema definitions from ISDAExtractionFieldMap, merges its properties and required names into the existing manifest, replaces $defs, and writes the JSON file in place."
+    must_preserve: true
+branches: []
+error_paths:
+  - source_loc: "scripts/build_isda_field_manifest.py:18"
+    trigger: "The manifest is invalid JSON or lacks expected properties/required keys, or the model schema cannot be imported/generated."
+    outcome: "The underlying parse, key, import, or schema-generation exception propagates; no fallback schema is written."
+    contract: "Existing manifest is not silently treated as a successful output."
+    must_preserve: true
+concurrency:
+  model: sync

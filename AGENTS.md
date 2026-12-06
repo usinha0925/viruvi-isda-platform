@@ -16,3 +16,6 @@ These rules apply throughout this repository.
 - Keep runtime LLM extraction prompts in `src/viruvi_isda/prompts/`.
   Keep engineering prompt records and setup notes in `docs/prompts/`; runtime code must
   not load extraction prompts from that directory.
+- Execute Python commands directly via .venv/Scripts/python.exe 
+  (or python when .venv is active) instead of uv run inside sandboxed shells.
+- Do not render or visually inspect PDF page images unless explicitly asked; verify via pytest and text/schema assertions.

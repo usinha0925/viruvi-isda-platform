@@ -1,0 +1,4 @@
+unit: template-build
+bindings: []
+reason: "Direct Python __main__ script; no framework wiring or dependency-injection binding."
+runtime_config: []

@@ -1,0 +1,28 @@
+Extract key attributes from a native-text 2002 ISDA Master Agreement template.
+
+Use only text present in the supplied document. Do not infer or invent values that
+are absent. Use null for an unavailable optional value and report a validation
+issue for values that cannot be normalized.
+
+Return only a JSON object conforming to this schema:
+data/templates/2002-ISDA-Master-Agreement-fields.json
+
+Normalize dates to ISO 8601 (YYYY-MM-DD), currencies to USD/EUR/JPY/HKD, and
+LEIs to exactly 20 alphanumeric characters. Preserve legal names and jurisdiction
+text as written unless a source field is explicitly normalized in the schema.
+
+Extract the Schedule elections in `schedule_fields` across Parts 1–5, including
+specified entities and transactions, cross-default and merger elections, tax
+representations, document deliveries, notice details, offices, process agents,
+calculation agent, credit support designations, governing law, and miscellaneous
+elections. Extract Paragraph 13 terms in `csa_elections`, including eligible
+collateral and currencies, thresholds, minimum transfer amounts, independent
+amounts for both parties, rounding, security-interest/title-transfer form, rights
+of use, currency-specific interest benchmarks and day-count conventions, valuation,
+timing, dispute, substitution, and custody terms.
+Use empty arrays only when the document clearly specifies none; do not infer a
+default election from this prompt.
+
+Do not use OCR, image interpretation, or visual page reconstruction. For scanned
+documents, first obtain and use an existing native-text layer or structured
+template fields.

@@ -1,0 +1,103 @@
+contracts:
+  - name: Batch API and CLI summary
+    unit: cli-batch-generation
+    type: sdk
+    stability: frozen
+    source_loc: "src/viruvi_isda/generator.py:18"
+    contract:
+      method: "run(count, seed=42, format='both', skip_upload=False)"
+      path: "python -m viruvi_isda.generator"
+      request: "count 1..150; integer seed; format pdf|docx|both; optional --skip-upload"
+      response: "JSON object with count, format, skip_upload, pdf_count, docx_count, scanned, scenarios, verified_database_rows, verified_alfresco_nodes, and artifact entries (agreement_id, path, node_id)"
+      error: "argparse rejects invalid CLI choices; direct run calls raise ValueError; runtime errors in CLI mode exit status 1 and unexpected details are reduced to the exception class."
+      auth: "No credentials or network access with --skip-upload; repository mode reads required settings from .env."
+    target_contract:
+      method: "Preserve the run API, CLI options/defaults, summary keys, and status/error behavior."
+      notes: "The installed viruvi-isda-platform console script is a separate greeting-only stub, not this CLI."
+    semantic_divergence: []
+  - name: Generated PDF and DOCX files
+    unit: cli-batch-generation
+    type: file
+    stability: must_preserve
+    source_loc: "src/viruvi_isda/generator.py:33"
+    contract:
+      method: "Write"
+      path: "data/synthetic_150/{agreement_id}.pdf and .docx"
+      request: "Validated ISDASchedule; selected output format"
+      response: "Synthetic Schedule and Paragraph 13 CSA document; optional novation scenario includes Exhibit A; every third agreement is an image-only scanned PDF."
+      error: "PDF validation failure raises ValueError; rendering errors propagate to the CLI sanitizer."
+      auth: "None"
+    target_contract:
+      method: "Preserve generated file formats, naming, content scope, and scan simulation behavior."
+      notes: "These renderers do not embed or read the Master Agreement source document."
+    semantic_divergence: []
+  - name: PostgreSQL ground-truth contract
+    unit: cli-batch-generation
+    type: sql
+    stability: must_preserve
+    source_loc: "src/viruvi_isda/repository.py:130"
+    contract:
+      method: "SQLAlchemy merge and SELECT verification"
+      path: "isda_ground_truth"
+      request: "ISDASchedule JSON plus agreement/scenario/date/currency/party fields and primary artifact path/SHA-256"
+      response: "GroundTruthRecord keyed by agreement_id; first Alfresco node ID is stored after upload"
+      error: "Row-count, JSON, primary-artifact, or node-ID mismatch raises RuntimeError."
+      auth: "DATABASE_URL from repository-root .env; dialect must be PostgreSQL."
+    target_contract:
+      method: "Preserve table/column mapping, primary key, JSON payload, primary artifact fields, and verification reads."
+      notes: "Only agreement_id is declared as a primary key; the model declares no additional indexes or relationships."
+    semantic_divergence: []
+  - name: Alfresco document repository contract
+    unit: cli-batch-generation
+    type: rest
+    stability: must_preserve
+    source_loc: "src/viruvi_isda/repository.py:49"
+    contract:
+      method: "GET, POST, PUT"
+      path: "nodes/-root-, nodes/{folder}/children, nodes/{id}, nodes/{id}/content"
+      request: "Resolve/create Shared/Viruvi-ISDA-Repository; create or update viruvi:isdaAgreement nodes with viruvi:* properties and PDF/DOCX binary content."
+      response: "Alfresco entry with node id, node type, properties, parent id, and content MIME type."
+      error: "HTTP errors, non-folder destination, identity mismatch, and verification mismatch raise RuntimeError or HTTPStatusError."
+      auth: "HTTP Basic credentials from ALFRESCO_USER and ALFRESCO_PASS; base URL from ALFRESCO_URL."
+    target_contract:
+      method: "Preserve folder resolution, identity-safe create/update, MIME types, property mapping, and remote content verification."
+      notes: "Each generated PDF/DOCX is a separate node. The completed 150 batch verified 300 nodes."
+    semantic_divergence:
+      - field: "viruvi:executionDate"
+        issue: "Python serializes a date as ISO text with UTC midnight for Alfresco's d:date property."
+        source_loc: "src/viruvi_isda/repository.py:30"
+      - field: "viruvi:partyAThreshold, viruvi:partyBThreshold, viruvi:partyAMta, viruvi:partyBMta, viruvi:partyBIndependentAmount"
+        issue: "Decimal values are converted to float for Alfresco metadata."
+        source_loc: "src/viruvi_isda/repository.py:38"
+  - name: Base extraction manifest file
+    unit: template-build
+    type: file
+    stability: may_change
+    source_loc: "scripts/build_isda_template.py:187"
+    contract:
+      method: "Overwrite"
+      path: "data/templates/2002-ISDA-Master-Agreement-fields.json"
+      request: "Local 36-page PDF plus the script's static field list"
+      response: "Flat JSON Schema containing identity/party/CSA attributes."
+      error: "Missing source PDF raises FileNotFoundError; page count other than 36 raises ValueError."
+      auth: "None"
+    target_contract:
+      method: "Do not use this writer for the current synthetic Schedule/CSA runtime."
+      notes: "It overwrites the expanded manifest and extracts source PDF text into a separate DOCX; the text-reproduction path conflicts with the user's no-reproduction requirement."
+    semantic_divergence: []
+  - name: Expanded extraction manifest file
+    unit: field-manifest-build
+    type: file
+    stability: must_preserve
+    source_loc: "scripts/build_isda_field_manifest.py:14"
+    contract:
+      method: "Read, merge JSON Schema properties, and overwrite"
+      path: "data/templates/2002-ISDA-Master-Agreement-fields.json"
+      request: "Existing base manifest and ISDAExtractionFieldMap.model_json_schema()"
+      response: "Draft 2020-12 JSON Schema with required csa_elections and schedule_fields and Pydantic $defs."
+      error: "JSON parse, missing-key, import, or schema-generation errors propagate; no fallback schema is emitted."
+      auth: "None"
+    target_contract:
+      method: "Preserve the typed nested Schedule/CSA definitions and required top-level properties."
+      notes: "Do not run the base-manifest writer after this expansion unless the expanded schema is regenerated."
+    semantic_divergence: []

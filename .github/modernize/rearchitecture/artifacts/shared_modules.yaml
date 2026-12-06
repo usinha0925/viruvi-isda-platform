@@ -1,0 +1,52 @@
+modules:
+  - name: isda-domain-and-persistence-models
+    kind: dto
+    source_loc: "src/viruvi_isda/models.py:17"
+    used_by_units:
+      - cli-batch-generation
+      - field-manifest-build
+    fields:
+      - name: Currency
+        type: "Literal['USD', 'EUR', 'JPY', 'HKD']"
+      - name: Scenario
+        type: "StrEnum: CLEAN_ONBOARDING | UMBRELLA_LEI_MISMATCH | COUNTERPARTY_NOVATION | ASYMMETRIC_TRIGGERS"
+      - name: StrictModel
+        type: "Pydantic BaseModel with extra='forbid' and frozen=True"
+      - name: PartyProfile
+        type: "legal_name, jurisdiction, governing_law, currency, 20-character lei, automatic_early_termination"
+      - name: EligibleCollateralItem
+        type: "description, currency, valuation_percentage, optional maturity_limit_years"
+      - name: InterestRateBenchmark
+        type: "currency, benchmark, ACTUAL_360 | ACTUAL_365 day_count_convention"
+      - name: CSAParagraph13
+        type: "bilateral collateral elections, timing, valuation, benchmark, substitution, and custodian fields"
+      - name: PartyNoticeDetails
+        type: "address, attention, email, fax"
+      - name: ScheduleDocumentDelivery
+        type: "delivering_party, document_type, timing, section_3d_covered"
+      - name: SchedulePart1Fields
+        type: "specified entities/transactions, cross-default and merger elections, termination currency, additional event codes"
+      - name: SchedulePart2Fields
+        type: "payer/payee representations and party tax jurisdictions"
+      - name: SchedulePart3Fields
+        type: "tuple of ScheduleDocumentDelivery"
+      - name: SchedulePart4Fields
+        type: "party notices, process agents, offices, credit-support and governing-law elections"
+      - name: SchedulePart5Fields
+        type: "regulatory cooperation, recording consent, setoff, severability, jury-trial waiver"
+      - name: ScheduleFieldMap
+        type: "part_1 through part_5"
+      - name: ISDAExtractionFieldMap
+        type: "csa_elections: CSAParagraph13; schedule_fields: ScheduleFieldMap"
+      - name: ISDAExtractionFieldMap.model_json_schema
+        type: "Pydantic schema-generation class method used by the manifest builder"
+      - name: ISDASchedule
+        type: "agreement identity, parties, scenario, dates, CSA, Schedule fields, and validation rules"
+      - name: Base
+        type: "SQLAlchemy DeclarativeBase"
+      - name: GroundTruthRecord
+        type: "isda_ground_truth mapping with agreement, JSON truth, primary artifact, and Alfresco identity columns"
+    god_class: false
+    split_candidate: true
+    migration_strategy: split
+    notes: "The file combines Pydantic extraction/domain DTOs with a SQLAlchemy persistence mapping. Keep this as an advisory concern split; no target structure is committed."

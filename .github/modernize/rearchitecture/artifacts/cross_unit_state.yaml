@@ -1,0 +1,15 @@
+flows:
+  - name: base extraction manifest passed to typed-schema expansion
+    medium: file
+    key: "data/templates/2002-ISDA-Master-Agreement-fields.json"
+    writer:
+      unit: template-build
+      source_loc: "scripts/build_isda_template.py:187"
+    reader:
+      unit: field-manifest-build
+      source_loc: "scripts/build_isda_field_manifest.py:18"
+    pairing: matched
+    must_preserve: false
+    must_confirm: null
+    verification_hint: "In a disposable repository copy, verify the typed builder adds csa_elections, schedule_fields, and their $defs after the base-manifest writer; do not overwrite the working manifest while checking."
+    notes: "Both scripts write this same JSON path. The template builder writes a flat base manifest, while the field-manifest builder reads and extends it. Running the template builder after expansion replaces the expanded schema. The template builder's source-text reproduction is outside the current Schedule/CSA path and conflicts with the no-reproduction requirement."

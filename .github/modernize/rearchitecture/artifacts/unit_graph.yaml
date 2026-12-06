@@ -1,0 +1,96 @@
+units:
+  - name: cli-batch-generation
+    trigger: cli
+    trigger_detail: "python -m viruvi_isda.generator --count 1..150 --seed N --format pdf|docx|both [--skip-upload]"
+    source_anchors:
+      - path: src/viruvi_isda/generator.py
+        line: 18
+      - path: src/viruvi_isda/catalog.py
+        line: 102
+      - path: src/viruvi_isda/drafting.py
+        line: 43
+      - path: src/viruvi_isda/docx_renderer.py
+        line: 199
+      - path: src/viruvi_isda/pdf_renderer.py
+        line: 152
+      - path: src/viruvi_isda/repository.py
+        line: 203
+      - path: src/viruvi_isda/paths.py
+        line: 5
+    exported_signature:
+      - method: "dict[str, Any] run(count: int, seed: int = 42, format: Literal['pdf','docx','both'] = 'both', skip_upload: bool = False)"
+        source_loc: "src/viruvi_isda/generator.py:18"
+        stability: frozen
+      - method: "None main()"
+        source_loc: "src/viruvi_isda/generator.py:81"
+        stability: frozen
+    dynamic_entrypoints: []
+    depends_on: []
+    shared_refs:
+      - module: isda-domain-and-persistence-models
+        used_fields:
+          - Currency
+          - Scenario
+          - PartyProfile
+          - EligibleCollateralItem
+          - InterestRateBenchmark
+          - CSAParagraph13
+          - PartyNoticeDetails
+          - ScheduleDocumentDelivery
+          - SchedulePart1Fields
+          - SchedulePart2Fields
+          - SchedulePart3Fields
+          - SchedulePart4Fields
+          - SchedulePart5Fields
+          - ScheduleFieldMap
+          - ISDASchedule
+          - Base
+          - GroundTruthRecord
+
+  - name: console-entrypoint-stub
+    trigger: cli
+    trigger_detail: "Installed viruvi-isda-platform command maps to viruvi_isda_platform:main and currently prints a greeting."
+    source_anchors:
+      - path: pyproject.toml
+        line: 26
+      - path: src/viruvi_isda_platform/__init__.py
+        line: 1
+    exported_signature:
+      - method: "None viruvi_isda_platform.main()"
+        source_loc: "src/viruvi_isda_platform/__init__.py:1"
+        stability: frozen
+    dynamic_entrypoints: []
+    depends_on: []
+    shared_refs: []
+
+  - name: template-build
+    trigger: cli
+    trigger_detail: "python scripts/build_isda_template.py"
+    source_anchors:
+      - path: scripts/build_isda_template.py
+        line: 106
+    exported_signature:
+      - method: "None build_isda_template.main()"
+        source_loc: "scripts/build_isda_template.py:106"
+        stability: must_preserve
+    dynamic_entrypoints: []
+    depends_on: []
+    shared_refs: []
+
+  - name: field-manifest-build
+    trigger: cli
+    trigger_detail: "python scripts/build_isda_field_manifest.py"
+    source_anchors:
+      - path: scripts/build_isda_field_manifest.py
+        line: 14
+    exported_signature:
+      - method: "None build_isda_field_manifest.main()"
+        source_loc: "scripts/build_isda_field_manifest.py:14"
+        stability: must_preserve
+    dynamic_entrypoints: []
+    depends_on: []
+    shared_refs:
+      - module: isda-domain-and-persistence-models
+        used_fields:
+          - ISDAExtractionFieldMap
+          - ISDAExtractionFieldMap.model_json_schema

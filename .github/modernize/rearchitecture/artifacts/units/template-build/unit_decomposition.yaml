@@ -1,0 +1,7 @@
+unit: template-build
+commit: false
+candidate_splits:
+  - id: "scripts/build_isda_template.py:106-197"
+    drivers: [concern_split, lifecycle_split]
+    rationale: "One command both creates a DOCX from extracted reference text and overwrites the extraction manifest; those outputs have different lifecycle and user-constraint status."
+    source_slice: {file: "scripts/build_isda_template.py", lines: [106, 197]}

@@ -1,0 +1,9 @@
+unit: console-entrypoint-stub
+bindings:
+  - type: convention
+    name: "viruvi-isda-platform"
+    source_loc: "pyproject.toml:26"
+    target: "viruvi_isda_platform:main"
+    must_appear_in_target: true
+    notes: "Setuptools-generated console command currently resolves to a greeting-only stub."
+runtime_config: []

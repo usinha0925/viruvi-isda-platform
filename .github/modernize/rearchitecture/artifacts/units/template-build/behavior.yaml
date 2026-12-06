@@ -1,0 +1,37 @@
+unit: template-build
+side_effects:
+  - source_loc: "scripts/build_isda_template.py:171"
+    effect: "Extracts native text page-by-page from the configured Master Agreement PDF and inserts it into a separate DOCX; this text-reproduction behavior is prohibited for the current synthetic Schedule/CSA output and must not be preserved."
+    must_preserve: false
+  - source_loc: "scripts/build_isda_template.py:185"
+    effect: "Writes data/templates/2002-ISDA-Master-Agreement-template.docx."
+    must_preserve: false
+  - source_loc: "scripts/build_isda_template.py:187"
+    effect: "Overwrites the shared extraction-manifest JSON with the script's flat base schema."
+    must_preserve: false
+branches:
+  - source_loc: "scripts/build_isda_template.py:107"
+    condition: "Configured source PDF does not exist"
+    behavior: "Raises FileNotFoundError before output generation."
+    must_preserve: false
+  - source_loc: "scripts/build_isda_template.py:111"
+    condition: "Source PDF page count is not exactly 36"
+    behavior: "Raises ValueError before DOCX generation."
+    must_preserve: false
+  - source_loc: "scripts/build_isda_template.py:171"
+    condition: "A page has no extracted native text"
+    behavior: "Writes a placeholder noting that OCR is required; the script does not perform OCR."
+    must_preserve: false
+error_paths:
+  - source_loc: "scripts/build_isda_template.py:108"
+    trigger: "Required source PDF is absent"
+    outcome: "Raises FileNotFoundError."
+    contract: "No output is reported as successful."
+    must_preserve: false
+  - source_loc: "scripts/build_isda_template.py:112"
+    trigger: "Source PDF page count differs from 36"
+    outcome: "Raises ValueError with the observed page count."
+    contract: "No output is reported as successful."
+    must_preserve: false
+concurrency:
+  model: sync
