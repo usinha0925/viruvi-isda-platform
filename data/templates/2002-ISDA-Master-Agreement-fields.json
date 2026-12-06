@@ -1,0 +1,879 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Synthetic ISDA Template Extraction",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "agreement_id",
+    "execution_date",
+    "scenario",
+    "party_a_legal_name",
+    "party_a_jurisdiction",
+    "party_a_governing_law",
+    "party_a_currency",
+    "party_a_lei",
+    "party_b_legal_name",
+    "party_b_jurisdiction",
+    "party_b_governing_law",
+    "party_b_currency",
+    "party_b_lei",
+    "stated_party_b_lei",
+    "umbrella_fund_name",
+    "transferee_legal_name",
+    "novation_date",
+    "csa_base_currency",
+    "party_a_threshold",
+    "party_b_threshold",
+    "party_a_mta",
+    "party_b_mta",
+    "party_b_independent_amount",
+    "valuation_agent",
+    "valuation_time",
+    "party_b_rating_trigger",
+    "csa_elections",
+    "schedule_fields"
+  ],
+  "properties": {
+    "agreement_id": {
+      "type": "string",
+      "description": "Synthetic document identifier"
+    },
+    "execution_date": {
+      "type": "string",
+      "format": "date"
+    },
+    "scenario": {
+      "type": "string",
+      "enum": [
+        "CLEAN_ONBOARDING",
+        "UMBRELLA_LEI_MISMATCH",
+        "COUNTERPARTY_NOVATION",
+        "ASYMMETRIC_TRIGGERS"
+      ]
+    },
+    "party_a_legal_name": {
+      "type": "string"
+    },
+    "party_a_jurisdiction": {
+      "type": "string"
+    },
+    "party_a_governing_law": {
+      "type": "string"
+    },
+    "party_a_currency": {
+      "type": "string",
+      "enum": [
+        "USD",
+        "EUR",
+        "JPY",
+        "HKD"
+      ]
+    },
+    "party_a_lei": {
+      "type": "string",
+      "pattern": "^.{20}$"
+    },
+    "party_b_legal_name": {
+      "type": "string"
+    },
+    "party_b_jurisdiction": {
+      "type": "string"
+    },
+    "party_b_governing_law": {
+      "type": "string"
+    },
+    "party_b_currency": {
+      "type": "string",
+      "enum": [
+        "USD",
+        "EUR",
+        "JPY",
+        "HKD"
+      ]
+    },
+    "party_b_lei": {
+      "type": "string",
+      "pattern": "^.{20}$"
+    },
+    "stated_party_b_lei": {
+      "type": "string",
+      "pattern": "^.{20}$"
+    },
+    "umbrella_fund_name": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "transferee_legal_name": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "novation_date": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date"
+    },
+    "csa_base_currency": {
+      "type": "string",
+      "enum": [
+        "USD",
+        "EUR",
+        "JPY",
+        "HKD"
+      ]
+    },
+    "party_a_threshold": {
+      "type": "number",
+      "minimum": 0
+    },
+    "party_b_threshold": {
+      "type": "number",
+      "minimum": 0
+    },
+    "party_a_mta": {
+      "type": "number",
+      "minimum": 0
+    },
+    "party_b_mta": {
+      "type": "number",
+      "minimum": 0
+    },
+    "party_b_independent_amount": {
+      "type": "number",
+      "minimum": 0
+    },
+    "valuation_agent": {
+      "type": "string"
+    },
+    "valuation_time": {
+      "type": "string"
+    },
+    "party_b_rating_trigger": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "csa_elections": {
+      "$ref": "#/$defs/CSAParagraph13"
+    },
+    "schedule_fields": {
+      "$ref": "#/$defs/ScheduleFieldMap"
+    }
+  },
+  "$defs": {
+    "CSAParagraph13": {
+      "additionalProperties": false,
+      "properties": {
+        "base_currency": {
+          "enum": [
+            "USD",
+            "EUR",
+            "JPY",
+            "HKD"
+          ],
+          "title": "Base Currency",
+          "type": "string"
+        },
+        "eligible_collateral": {
+          "items": {
+            "$ref": "#/$defs/EligibleCollateralItem"
+          },
+          "title": "Eligible Collateral",
+          "type": "array"
+        },
+        "eligible_currencies": {
+          "default": [
+            "USD",
+            "EUR",
+            "JPY",
+            "HKD"
+          ],
+          "items": {
+            "enum": [
+              "USD",
+              "EUR",
+              "JPY",
+              "HKD"
+            ],
+            "type": "string"
+          },
+          "title": "Eligible Currencies",
+          "type": "array"
+        },
+        "party_a_threshold": {
+          "anyOf": [
+            {
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "title": "Party A Threshold"
+        },
+        "party_b_threshold": {
+          "anyOf": [
+            {
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "title": "Party B Threshold"
+        },
+        "party_a_mta": {
+          "anyOf": [
+            {
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "title": "Party A Mta"
+        },
+        "party_b_mta": {
+          "anyOf": [
+            {
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "title": "Party B Mta"
+        },
+        "party_a_independent_amount": {
+          "anyOf": [
+            {
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "title": "Party A Independent Amount"
+        },
+        "party_b_independent_amount": {
+          "anyOf": [
+            {
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "title": "Party B Independent Amount"
+        },
+        "rounding_unit": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "default": "1000",
+          "title": "Rounding Unit"
+        },
+        "collateral_transfer_method": {
+          "enum": [
+            "SECURITY_INTEREST",
+            "TITLE_TRANSFER"
+          ],
+          "title": "Collateral Transfer Method",
+          "type": "string"
+        },
+        "rights_of_use": {
+          "enum": [
+            "LIMITED",
+            "FULL"
+          ],
+          "title": "Rights Of Use",
+          "type": "string"
+        },
+        "interest_rate_benchmarks": {
+          "items": {
+            "$ref": "#/$defs/InterestRateBenchmark"
+          },
+          "title": "Interest Rate Benchmarks",
+          "type": "array"
+        },
+        "valuation_date_convention": {
+          "default": "EACH_LOCAL_BUSINESS_DAY",
+          "title": "Valuation Date Convention",
+          "type": "string"
+        },
+        "notification_time": {
+          "default": "13:00",
+          "title": "Notification Time",
+          "type": "string"
+        },
+        "valuation_time": {
+          "default": "close of business in the Valuation Agent's location",
+          "title": "Valuation Time",
+          "type": "string"
+        },
+        "valuation_agent": {
+          "default": "Party A",
+          "title": "Valuation Agent",
+          "type": "string"
+        },
+        "transfer_timing": {
+          "default": "next Local Business Day after a demand received before 13:00",
+          "title": "Transfer Timing",
+          "type": "string"
+        },
+        "dispute_timing": {
+          "default": "notify by 13:00 on the next Local Business Day",
+          "title": "Dispute Timing",
+          "type": "string"
+        },
+        "dispute_resolution_days": {
+          "default": 2,
+          "exclusiveMinimum": 0,
+          "title": "Dispute Resolution Days",
+          "type": "integer"
+        },
+        "independent_dealer_quote_count": {
+          "default": 3,
+          "exclusiveMinimum": 0,
+          "title": "Independent Dealer Quote Count",
+          "type": "integer"
+        },
+        "substitution_permitted": {
+          "default": true,
+          "title": "Substitution Permitted",
+          "type": "boolean"
+        },
+        "custodian": {
+          "default": "Benchmark Custody Services",
+          "title": "Custodian",
+          "type": "string"
+        }
+      },
+      "required": [
+        "base_currency",
+        "eligible_collateral",
+        "party_a_threshold",
+        "party_b_threshold",
+        "party_a_mta",
+        "party_b_mta",
+        "party_a_independent_amount",
+        "party_b_independent_amount",
+        "collateral_transfer_method",
+        "rights_of_use",
+        "interest_rate_benchmarks"
+      ],
+      "title": "CSAParagraph13",
+      "type": "object"
+    },
+    "EligibleCollateralItem": {
+      "additionalProperties": false,
+      "properties": {
+        "description": {
+          "title": "Description",
+          "type": "string"
+        },
+        "currency": {
+          "enum": [
+            "USD",
+            "EUR",
+            "JPY",
+            "HKD"
+          ],
+          "title": "Currency",
+          "type": "string"
+        },
+        "valuation_percentage": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0.0,
+              "maximum": 100.0,
+              "type": "number"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "title": "Valuation Percentage"
+        },
+        "maturity_limit_years": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Maturity Limit Years"
+        }
+      },
+      "required": [
+        "description",
+        "currency",
+        "valuation_percentage"
+      ],
+      "title": "EligibleCollateralItem",
+      "type": "object"
+    },
+    "InterestRateBenchmark": {
+      "additionalProperties": false,
+      "properties": {
+        "currency": {
+          "enum": [
+            "USD",
+            "EUR",
+            "JPY",
+            "HKD"
+          ],
+          "title": "Currency",
+          "type": "string"
+        },
+        "benchmark": {
+          "title": "Benchmark",
+          "type": "string"
+        },
+        "day_count_convention": {
+          "enum": [
+            "ACTUAL_360",
+            "ACTUAL_365"
+          ],
+          "title": "Day Count Convention",
+          "type": "string"
+        }
+      },
+      "required": [
+        "currency",
+        "benchmark",
+        "day_count_convention"
+      ],
+      "title": "InterestRateBenchmark",
+      "type": "object"
+    },
+    "PartyNoticeDetails": {
+      "additionalProperties": false,
+      "properties": {
+        "address": {
+          "title": "Address",
+          "type": "string"
+        },
+        "attention": {
+          "title": "Attention",
+          "type": "string"
+        },
+        "email": {
+          "title": "Email",
+          "type": "string"
+        },
+        "fax": {
+          "title": "Fax",
+          "type": "string"
+        }
+      },
+      "required": [
+        "address",
+        "attention",
+        "email",
+        "fax"
+      ],
+      "title": "PartyNoticeDetails",
+      "type": "object"
+    },
+    "ScheduleDocumentDelivery": {
+      "additionalProperties": false,
+      "properties": {
+        "delivering_party": {
+          "enum": [
+            "PARTY_A",
+            "PARTY_B",
+            "BOTH",
+            "PARTY_B_IF_FUND"
+          ],
+          "title": "Delivering Party",
+          "type": "string"
+        },
+        "document_type": {
+          "enum": [
+            "CORPORATE_AUTHORITY",
+            "TAX_DOCUMENTATION",
+            "AUDITED_FINANCIAL_STATEMENTS",
+            "FUND_NAV_STATEMENT",
+            "LEI_AND_REGULATORY_INFORMATION"
+          ],
+          "title": "Document Type",
+          "type": "string"
+        },
+        "timing": {
+          "title": "Timing",
+          "type": "string"
+        },
+        "section_3d_covered": {
+          "default": true,
+          "title": "Section 3D Covered",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "delivering_party",
+        "document_type",
+        "timing"
+      ],
+      "title": "ScheduleDocumentDelivery",
+      "type": "object"
+    },
+    "ScheduleFieldMap": {
+      "additionalProperties": false,
+      "properties": {
+        "part_1": {
+          "$ref": "#/$defs/SchedulePart1Fields"
+        },
+        "part_2": {
+          "$ref": "#/$defs/SchedulePart2Fields"
+        },
+        "part_3": {
+          "$ref": "#/$defs/SchedulePart3Fields"
+        },
+        "part_4": {
+          "$ref": "#/$defs/SchedulePart4Fields"
+        },
+        "part_5": {
+          "$ref": "#/$defs/SchedulePart5Fields"
+        }
+      },
+      "required": [
+        "part_1",
+        "part_2",
+        "part_3",
+        "part_4",
+        "part_5"
+      ],
+      "title": "ScheduleFieldMap",
+      "type": "object"
+    },
+    "SchedulePart1Fields": {
+      "additionalProperties": false,
+      "properties": {
+        "party_a_specified_entities": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Party A Specified Entities",
+          "type": "array"
+        },
+        "party_b_specified_entities": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Party B Specified Entities",
+          "type": "array"
+        },
+        "specified_transaction_categories": {
+          "default": [
+            "RATES",
+            "CURRENCY",
+            "CREDIT",
+            "EQUITY",
+            "COMMODITY"
+          ],
+          "items": {
+            "type": "string"
+          },
+          "title": "Specified Transaction Categories",
+          "type": "array"
+        },
+        "specified_indebtedness_scope": {
+          "default": "BORROWED_MONEY",
+          "enum": [
+            "BORROWED_MONEY",
+            "NONE"
+          ],
+          "title": "Specified Indebtedness Scope",
+          "type": "string"
+        },
+        "party_a_cross_default_applies": {
+          "default": true,
+          "title": "Party A Cross Default Applies",
+          "type": "boolean"
+        },
+        "party_b_cross_default_applies": {
+          "default": true,
+          "title": "Party B Cross Default Applies",
+          "type": "boolean"
+        },
+        "party_a_credit_event_upon_merger": {
+          "default": true,
+          "title": "Party A Credit Event Upon Merger",
+          "type": "boolean"
+        },
+        "party_b_credit_event_upon_merger": {
+          "default": true,
+          "title": "Party B Credit Event Upon Merger",
+          "type": "boolean"
+        },
+        "termination_currency": {
+          "default": "USD",
+          "enum": [
+            "USD",
+            "EUR",
+            "JPY",
+            "HKD"
+          ],
+          "title": "Termination Currency",
+          "type": "string"
+        },
+        "additional_termination_event_codes": {
+          "default": [],
+          "items": {
+            "enum": [
+              "PARTY_B_RATING_DOWNGRADE",
+              "FUND_NAV_DECLINE"
+            ],
+            "type": "string"
+          },
+          "title": "Additional Termination Event Codes",
+          "type": "array"
+        }
+      },
+      "title": "SchedulePart1Fields",
+      "type": "object"
+    },
+    "SchedulePart2Fields": {
+      "additionalProperties": false,
+      "properties": {
+        "party_a_payer_tax_representation": {
+          "default": true,
+          "title": "Party A Payer Tax Representation",
+          "type": "boolean"
+        },
+        "party_b_payer_tax_representation": {
+          "default": true,
+          "title": "Party B Payer Tax Representation",
+          "type": "boolean"
+        },
+        "party_a_payee_tax_representation": {
+          "default": true,
+          "title": "Party A Payee Tax Representation",
+          "type": "boolean"
+        },
+        "party_b_payee_tax_representation": {
+          "default": true,
+          "title": "Party B Payee Tax Representation",
+          "type": "boolean"
+        },
+        "party_a_tax_jurisdiction": {
+          "title": "Party A Tax Jurisdiction",
+          "type": "string"
+        },
+        "party_b_tax_jurisdiction": {
+          "title": "Party B Tax Jurisdiction",
+          "type": "string"
+        }
+      },
+      "required": [
+        "party_a_tax_jurisdiction",
+        "party_b_tax_jurisdiction"
+      ],
+      "title": "SchedulePart2Fields",
+      "type": "object"
+    },
+    "SchedulePart3Fields": {
+      "additionalProperties": false,
+      "properties": {
+        "document_deliveries": {
+          "items": {
+            "$ref": "#/$defs/ScheduleDocumentDelivery"
+          },
+          "title": "Document Deliveries",
+          "type": "array"
+        }
+      },
+      "required": [
+        "document_deliveries"
+      ],
+      "title": "SchedulePart3Fields",
+      "type": "object"
+    },
+    "SchedulePart4Fields": {
+      "additionalProperties": false,
+      "properties": {
+        "party_a_notice": {
+          "$ref": "#/$defs/PartyNoticeDetails"
+        },
+        "party_b_notice": {
+          "$ref": "#/$defs/PartyNoticeDetails"
+        },
+        "party_a_process_agent": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Party A Process Agent"
+        },
+        "party_b_process_agent": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Party B Process Agent"
+        },
+        "party_a_office": {
+          "title": "Party A Office",
+          "type": "string"
+        },
+        "party_b_office": {
+          "title": "Party B Office",
+          "type": "string"
+        },
+        "party_a_is_multibranch": {
+          "default": false,
+          "title": "Party A Is Multibranch",
+          "type": "boolean"
+        },
+        "party_b_is_multibranch": {
+          "default": false,
+          "title": "Party B Is Multibranch",
+          "type": "boolean"
+        },
+        "calculation_agent": {
+          "default": "PARTY_A",
+          "enum": [
+            "PARTY_A",
+            "PARTY_B"
+          ],
+          "title": "Calculation Agent",
+          "type": "string"
+        },
+        "party_a_credit_support_document": {
+          "default": "PARAGRAPH_13_CSA",
+          "title": "Party A Credit Support Document",
+          "type": "string"
+        },
+        "party_b_credit_support_document": {
+          "default": "PARAGRAPH_13_CSA",
+          "title": "Party B Credit Support Document",
+          "type": "string"
+        },
+        "party_a_credit_support_provider": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Party A Credit Support Provider"
+        },
+        "party_b_credit_support_provider": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Party B Credit Support Provider"
+        },
+        "governing_law": {
+          "title": "Governing Law",
+          "type": "string"
+        },
+        "court_jurisdiction": {
+          "enum": [
+            "NEW_YORK",
+            "ENGLAND_AND_WALES"
+          ],
+          "title": "Court Jurisdiction",
+          "type": "string"
+        },
+        "same_date_currency_payment_netting": {
+          "default": true,
+          "title": "Same Date Currency Payment Netting",
+          "type": "boolean"
+        },
+        "affiliate_treatment": {
+          "const": "CONTROL_DETERMINED",
+          "default": "CONTROL_DETERMINED",
+          "title": "Affiliate Treatment",
+          "type": "string"
+        }
+      },
+      "required": [
+        "party_a_notice",
+        "party_b_notice",
+        "party_a_process_agent",
+        "party_b_process_agent",
+        "party_a_office",
+        "party_b_office",
+        "governing_law",
+        "court_jurisdiction"
+      ],
+      "title": "SchedulePart4Fields",
+      "type": "object"
+    },
+    "SchedulePart5Fields": {
+      "additionalProperties": false,
+      "properties": {
+        "regulatory_cooperation": {
+          "default": true,
+          "title": "Regulatory Cooperation",
+          "type": "boolean"
+        },
+        "conversation_recording_consent": {
+          "default": true,
+          "title": "Conversation Recording Consent",
+          "type": "boolean"
+        },
+        "post_termination_setoff": {
+          "default": true,
+          "title": "Post Termination Setoff",
+          "type": "boolean"
+        },
+        "severability": {
+          "default": true,
+          "title": "Severability",
+          "type": "boolean"
+        },
+        "jury_trial_waiver": {
+          "default": true,
+          "title": "Jury Trial Waiver",
+          "type": "boolean"
+        }
+      },
+      "title": "SchedulePart5Fields",
+      "type": "object"
+    }
+  }
+}

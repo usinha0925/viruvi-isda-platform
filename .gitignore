@@ -10,4 +10,13 @@ wheels/
 .venv
 
 .env
-data/synthetic_150/*.pdf
+
+# Generated synthetic fixtures, reference forms & temp scratch
+tmp/
+data/reference_edgar/
+data/synthetic_150/
+!data/synthetic_150/
+data/synthetic_150/**
+!data/synthetic_150/verification.json
+data/templates/*.pdf
+data/templates/*.docx
