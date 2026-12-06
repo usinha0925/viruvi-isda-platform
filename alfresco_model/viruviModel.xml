@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<model name="viruvi:isdaModel" xmlns="http://www.alfresco.org/model/dictionary/1.0">
+    <description>Viruvi Capital Multi-Region ISDA/CSA Agreement &amp; IDP Metadata Model</description>
+    <author>Viruvi Architecture Lab</author>
+    <version>1.1</version>
+
+    <imports>
+        <import uri="http://www.alfresco.org/model/dictionary/1.0" prefix="d"/>
+        <import uri="http://www.alfresco.org/model/content/1.0" prefix="cm"/>
+    </imports>
+
+    <namespaces>
+        <namespace uri="http://viruvicapital.com" prefix="viruvi"/>
+    </namespaces>
+
+    <types>
+        <type name="viruvi:isdaAgreement">
+            <title>ISDA / CSA Master Agreement</title>
+            <parent>cm:content</parent>
+            <properties>
+                <property name="viruvi:agreementId">
+                    <type>d:text</type>
+                    <mandatory>true</mandatory>
+                </property>
+                <property name="viruvi:scenarioType">
+                    <type>d:text</type>
+                </property>
+                <property name="viruvi:executionDate">
+                    <type>d:date</type>
+                </property>
+                <property name="viruvi:governingLaw">
+                    <type>d:text</type>
+                </property>
+                <property name="viruvi:baseCurrency">
+                    <type>d:text</type>
+                </property>
+                <property name="viruvi:partyALegalName">
+                    <type>d:text</type>
+                </property>
+                <property name="viruvi:partyBLegalName">
+                    <type>d:text</type>
+                </property>
+                <property name="viruvi:partyBLei">
+                    <type>d:text</type>
+                </property>
+                <property name="viruvi:transfereeLei">
+                    <type>d:text</type>
+                </property>
+                <property name="viruvi:leiVerificationStatus">
+                    <type>d:text</type>
+                    <default>PENDING</default>
+                </property>
+            </properties>
+            <mandatory-aspects>
+                <aspect>viruvi:collateralTerms</aspect>
+            </mandatory-aspects>
+        </type>
+    </types>
+
+    <aspects>
+        <aspect name="viruvi:collateralTerms">
+            <title>CSA Paragraph 13 Credit &amp; Collateral Terms</title>
+            <properties>
+                <property name="viruvi:partyAThreshold">
+                    <type>d:double</type>
+                </property>
+                <property name="viruvi:partyBThreshold">
+                    <type>d:double</type>
+                </property>
+                <property name="viruvi:partyAMta">
+                    <type>d:double</type>
+                </property>
+                <property name="viruvi:partyBMta">
+                    <type>d:double</type>
+                </property>
+                <property name="viruvi:partyBIndependentAmount">
+                    <type>d:double</type>
+                </property>
+                <property name="viruvi:automaticEarlyTerminationB">
+                    <type>d:boolean</type>
+                    <default>false</default>
+                </property>
+                <property name="viruvi:extractionModel">
+                    <type>d:text</type>
+                </property>
+                <property name="viruvi:auditFlagCount">
+                    <type>d:int</type>
+                    <default>0</default>
+                </property>
+            </properties>
+        </aspect>
+    </aspects>
+</model>
