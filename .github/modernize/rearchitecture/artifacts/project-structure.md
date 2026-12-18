@@ -6,17 +6,17 @@ Python 3.12+ command-line application with an importable package, two standalone
 
 ## Packages and layers
 
-- `src/viruvi_isda/` — nine Python files: domain schemas (`models.py`), deterministic synthetic data (`catalog.py`), shared document drafting (`drafting.py`), PDF/DOCX rendering and validation, command orchestration (`generator.py`), repository integration (`repository.py`), and paths (`paths.py`).
-- `src/viruvi_isda_platform/` — one Python file; the configured console-script target currently prints a greeting and does not invoke batch generation.
+- `src/viruvi_isda_generator/` — synthetic domain schemas, deterministic synthetic data, document drafting/rendering, command orchestration, repository integration, and paths.
+- `src/viruvi_isda_extractor/` — extraction response schema and runtime prompt; the configured console-script target still prints a greeting and does not invoke batch generation.
 - `scripts/` — two directly runnable builders: `build_isda_template.py` and `build_isda_field_manifest.py`.
-- `tests/` — one test module, `test_generator.py`, covering generation, model validation, PDF/DOCX output, watermark behavior, manifest shape, Alfresco upload requests, and local-only mode.
+- `tests/` — generator and synthetic-entity test modules covering generation, model validation, PDF/DOCX output, watermark behavior, manifest shape, Alfresco upload requests, local-only mode, and crosswalk behavior.
 
 ## Entry points
 
-- `python -m viruvi_isda.generator` is the batch-generation CLI; `generator.run(...)` is the callable batch API.
+- `python -m viruvi_isda_generator.generator` is the batch-generation CLI; `generator.run(...)` is the callable batch API.
 - `python scripts/build_isda_template.py` builds a separate DOCX from a configured local PDF and writes the base extraction manifest.
 - `python scripts/build_isda_field_manifest.py` projects `ISDAExtractionFieldMap` into the existing manifest.
-- `viruvi-isda-platform` is declared in `pyproject.toml` but currently targets `viruvi_isda_platform:main`, which prints only a greeting.
+- `viruvi-isda-platform` is declared in `pyproject.toml` and targets `viruvi_isda_extractor:main`, which prints only a greeting.
 
 ## Batch data flow
 
@@ -28,5 +28,5 @@ At count 150, the deterministic allocation is 60 clean-onboarding, 35 umbrella-L
 
 - `data/templates/2002-ISDA-Master-Agreement-fields.json` is the JSON Schema extraction manifest, including the expanded Pydantic Schedule Parts 1–5 and CSA Paragraph 13 definitions.
 - `alfresco_model/viruviModel.xml` declares the `viruvi:isdaAgreement` content type and `viruvi:collateralTerms` aspect.
-- `src/viruvi_isda/prompts/isda-template-extraction.txt` is a prompt asset; no runtime extractor or LiteLLM invocation is wired into the batch-generation path.
+- `src/viruvi_isda_extractor/prompts/isda-template-extraction.txt` is a prompt asset; no runtime extractor or LiteLLM invocation is wired into the batch-generation path.
 - PDF/DOCX batch renderers generate the synthetic Schedule and CSA; they do not consume the local Master Agreement source document.

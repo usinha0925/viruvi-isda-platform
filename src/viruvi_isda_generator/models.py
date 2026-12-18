@@ -163,13 +163,6 @@ class ScheduleFieldMap(StrictModel):
     part_5: SchedulePart5Fields
 
 
-class ISDAExtractionFieldMap(StrictModel):
-    """Nested extraction schema for the complete Schedule and Paragraph 13 elections."""
-
-    csa_elections: CSAParagraph13
-    schedule_fields: ScheduleFieldMap
-
-
 class ISDASchedule(StrictModel):
     agreement_id: str
     scenario: Scenario
@@ -223,3 +216,22 @@ class GroundTruthRecord(Base):
     pdf_path: Mapped[str] = mapped_column(String(500))
     pdf_sha256: Mapped[str] = mapped_column(String(64))
     alfresco_node_id: Mapped[str | None] = mapped_column(String(80), nullable=True)
+
+
+class SyntheticEntityCrosswalkRecord(Base):
+    __tablename__ = "synthetic_entity_crosswalk"
+
+    real_lei: Mapped[str] = mapped_column(String(20), primary_key=True)
+    synthetic_lei: Mapped[str] = mapped_column(String(20), unique=True, nullable=False)
+    real_legal_name: Mapped[str] = mapped_column(String(255), nullable=False)
+    synthetic_legal_name: Mapped[str] = mapped_column(String(255), nullable=False)
+    real_jurisdiction: Mapped[str] = mapped_column(String(80), nullable=False)
+    synthetic_jurisdiction: Mapped[str] = mapped_column(String(80), nullable=False)
+    governing_law: Mapped[str] = mapped_column(String(80), nullable=False)
+    currency: Mapped[str] = mapped_column(String(3), nullable=False)
+    automatic_early_termination: Mapped[bool] = mapped_column(nullable=False, default=False)
+    source_status: Mapped[str] = mapped_column(String(20), nullable=False)
+    name_check_status: Mapped[str] = mapped_column(String(40), nullable=False)
+    name_check_source: Mapped[str] = mapped_column(String(80), nullable=False)
+    name_check_date: Mapped[date] = mapped_column(Date, nullable=False)
+    algorithm_version: Mapped[str] = mapped_column(String(40), nullable=False)

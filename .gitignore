@@ -20,3 +20,7 @@ data/synthetic_150/**
 !data/synthetic_150/verification.json
 data/templates/*.pdf
 data/templates/*.docx
+
+# Local source packaging utilities
+/viruvi-isda-code.zip
+/7z_src.bat

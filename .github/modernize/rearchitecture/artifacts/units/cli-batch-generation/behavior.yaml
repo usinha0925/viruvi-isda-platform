@@ -1,87 +1,87 @@
 unit: cli-batch-generation
 side_effects:
-  - source_loc: "src/viruvi_isda/generator.py:29"
+  - source_loc: "src/viruvi_isda_generator/generator.py:29"
     effect: "Creates data/synthetic_150 before writing selected agreement files."
     must_preserve: true
-  - source_loc: "src/viruvi_isda/generator.py:35"
+  - source_loc: "src/viruvi_isda_generator/generator.py:35"
     effect: "Renders PDF output and validates it; PDF rendering rasterizes every third agreement as an image-only scan."
     must_preserve: true
-  - source_loc: "src/viruvi_isda/generator.py:40"
+  - source_loc: "src/viruvi_isda_generator/generator.py:40"
     effect: "Renders editable DOCX output when the selected format includes Word."
     must_preserve: true
-  - source_loc: "src/viruvi_isda/generator.py:48"
+  - source_loc: "src/viruvi_isda_generator/generator.py:48"
     effect: "Unless skip_upload is true, persists each schedule in PostgreSQL and uploads each selected artifact to Alfresco."
     must_preserve: true
-  - source_loc: "src/viruvi_isda/generator.py:75"
+  - source_loc: "src/viruvi_isda_generator/generator.py:75"
     effect: "Writes verification.json containing batch counts, scenario counts, artifact paths, node IDs, and verification totals."
     must_preserve: true
-  - source_loc: "src/viruvi_isda/repository.py:145"
+  - source_loc: "src/viruvi_isda_generator/repository.py:145"
     effect: "Commits a PostgreSQL GroundTruthRecord merge before Alfresco upload, then commits the first uploaded node ID in a second transaction."
     must_preserve: true
 branches:
-  - source_loc: "src/viruvi_isda/generator.py:24"
+  - source_loc: "src/viruvi_isda_generator/generator.py:24"
     condition: "count outside 1..150"
     behavior: "Raises ValueError before schedule generation or rendering."
     must_preserve: true
-  - source_loc: "src/viruvi_isda/generator.py:26"
+  - source_loc: "src/viruvi_isda_generator/generator.py:26"
     condition: "format is not pdf, docx, or both"
     behavior: "Raises ValueError before schedule generation or rendering."
     must_preserve: true
-  - source_loc: "src/viruvi_isda/generator.py:33"
+  - source_loc: "src/viruvi_isda_generator/generator.py:33"
     condition: "format is pdf or both"
     behavior: "Renders and validates PDF artifacts."
     must_preserve: true
-  - source_loc: "src/viruvi_isda/generator.py:38"
+  - source_loc: "src/viruvi_isda_generator/generator.py:38"
     condition: "format is docx or both"
     behavior: "Renders DOCX artifacts."
     must_preserve: true
-  - source_loc: "src/viruvi_isda/generator.py:47"
+  - source_loc: "src/viruvi_isda_generator/generator.py:47"
     condition: "skip_upload is false"
     behavior: "Enables PostgreSQL and Alfresco repository persistence and verification."
     must_preserve: true
-  - source_loc: "src/viruvi_isda/catalog.py:110"
+  - source_loc: "src/viruvi_isda_generator/catalog.py:110"
     condition: "scenario is COUNTERPARTY_NOVATION"
     behavior: "Uses the novation counterparty and adds a transferee, novation date, and Exhibit A content."
     must_preserve: true
-  - source_loc: "src/viruvi_isda/catalog.py:113"
+  - source_loc: "src/viruvi_isda_generator/catalog.py:113"
     condition: "scenario is UMBRELLA_LEI_MISMATCH"
     behavior: "Creates a stated Party B LEI mismatch and umbrella-fund name."
     must_preserve: true
-  - source_loc: "src/viruvi_isda/catalog.py:116"
+  - source_loc: "src/viruvi_isda_generator/catalog.py:116"
     condition: "scenario is ASYMMETRIC_TRIGGERS"
     behavior: "Sets asymmetric credit thresholds, independent amount, rating trigger, and Schedule termination-event election."
     must_preserve: true
-  - source_loc: "src/viruvi_isda/catalog.py:265"
+  - source_loc: "src/viruvi_isda_generator/catalog.py:265"
     condition: "Agreement sequence number is divisible by three"
     behavior: "Marks the agreement as scanned; PDF rendering rasterizes its pages and emits no selectable text."
     must_preserve: true
 error_paths:
-  - source_loc: "src/viruvi_isda/generator.py:25"
+  - source_loc: "src/viruvi_isda_generator/generator.py:25"
     trigger: "Count is outside 1..150 when run is called"
     outcome: "Raises ValueError before creating schedules or files."
     contract: "ValueError stating that count must be between 1 and 150."
     must_preserve: true
-  - source_loc: "src/viruvi_isda/generator.py:27"
+  - source_loc: "src/viruvi_isda_generator/generator.py:27"
     trigger: "Format passed to run is not pdf, docx, or both"
     outcome: "Raises ValueError before creating schedules or files."
     contract: "ValueError stating that format must be pdf, docx, or both."
     must_preserve: true
-  - source_loc: "src/viruvi_isda/generator.py:96"
+  - source_loc: "src/viruvi_isda_generator/generator.py:96"
     trigger: "Generation, render, or repository operation raises an exception in CLI mode"
     outcome: "Prints Generator failed and exits with status 1."
     contract: "ValueError and RuntimeError messages are shown; other exception detail is reduced to its class name."
     must_preserve: true
-  - source_loc: "src/viruvi_isda/repository.py:206"
+  - source_loc: "src/viruvi_isda_generator/repository.py:206"
     trigger: "Missing DATABASE_URL, ALFRESCO_URL, ALFRESCO_USER, or ALFRESCO_PASS"
     outcome: "Raises ValueError listing missing setting names."
     contract: "No secret value is included."
     must_preserve: true
-  - source_loc: "src/viruvi_isda/repository.py:89"
+  - source_loc: "src/viruvi_isda_generator/repository.py:89"
     trigger: "An existing Alfresco node differs in nodeType or agreement identity"
     outcome: "Refuses overwrite with RuntimeError."
     contract: "Existing identity mismatch is never silently overwritten."
     must_preserve: true
-  - source_loc: "src/viruvi_isda/repository.py:53"
+  - source_loc: "src/viruvi_isda_generator/repository.py:53"
     trigger: "Alfresco API returns an error response"
     outcome: "Raises RuntimeError with method, path, and HTTP status; request secrets and server stack traces are not logged."
     contract: "No success-shaped fallback is returned."
@@ -89,7 +89,7 @@ error_paths:
 concurrency:
   model: sync
   tx_boundary:
-    source_loc: "src/viruvi_isda/repository.py:145"
+    source_loc: "src/viruvi_isda_generator/repository.py:145"
     scope: "For each schedule, one PostgreSQL transaction merges the ground-truth row; Alfresco uploads then occur outside that transaction; a second transaction stores the first node ID."
     isolation: "No isolation override is configured; the database/driver default applies."
     must_preserve: true

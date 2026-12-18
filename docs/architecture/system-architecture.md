@@ -1,5 +1,13 @@
 # System & Agentic Architecture
 
+## Python Package Boundaries
+
+- `src/viruvi_isda_generator/` owns synthetic entity/catalog data, ISDA domain and
+  ground-truth models, document rendering, and repository persistence.
+- `src/viruvi_isda_extractor/` owns the runtime extraction prompt and response schema.
+  It currently has only a starter CLI; extraction and compliance execution remain target
+  architecture. The extraction schema composes the generator-owned schedule and CSA models.
+
 ## End-to-End Platform Architecture
 
 ```mermaid
@@ -7,8 +15,8 @@ flowchart TB
     subgraph Phase1["Phase 1: Synthetic Benchmark & ECM Seeding (Implemented)"]
         CAT["catalog.py & drafting.py<br/>(4 Viruvi Entities, 4 Risk Scenarios)"]
         REN["pdf_renderer.py & docx_renderer.py<br/>(2/3 Digital, 1/3 Rotated/Blurred Scan)"]
-        PG[("PostgreSQL<br/>isda_ground_truth")]
-        ALF[("Alfresco Community 26.2<br/>/Shared/Viruvi-ISDA-Repository<br/>type: viruvi:isdaAgreement")]
+        PG[("PostgreSQL<br/>isda_ground_truth + synthetic_entity_crosswalk")]
+        ALF[("Alfresco Community 26.2<br/>ISDA Contracts / Executed Contracts<br/>restricted folder; type: viruvi:isdaAgreement")]
         CAT --> REN
         CAT -->|"SQLAlchemy 2.0 db.merge"| PG
         REN -->|"Alfresco v1 REST API<br/>leiVerificationStatus=PENDING"| ALF

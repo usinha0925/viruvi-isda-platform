@@ -13,7 +13,7 @@ MANIFEST = ROOT / "data" / "templates" / "2002-ISDA-Master-Agreement-fields.json
 
 def main() -> None:
     sys.path.insert(0, str(ROOT / "src"))
-    from viruvi_isda.models import ISDAExtractionFieldMap
+    from viruvi_isda_extractor.models import ISDAExtractionFieldMap
 
     manifest: dict[str, Any] = json.loads(MANIFEST.read_text(encoding="utf-8"))
     field_schema = ISDAExtractionFieldMap.model_json_schema()

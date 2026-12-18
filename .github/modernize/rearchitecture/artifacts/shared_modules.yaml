@@ -1,7 +1,7 @@
 modules:
   - name: isda-domain-and-persistence-models
     kind: dto
-    source_loc: "src/viruvi_isda/models.py:17"
+    source_loc: "src/viruvi_isda_generator/models.py:17"
     used_by_units:
       - cli-batch-generation
       - field-manifest-build
@@ -36,10 +36,6 @@ modules:
         type: "regulatory cooperation, recording consent, setoff, severability, jury-trial waiver"
       - name: ScheduleFieldMap
         type: "part_1 through part_5"
-      - name: ISDAExtractionFieldMap
-        type: "csa_elections: CSAParagraph13; schedule_fields: ScheduleFieldMap"
-      - name: ISDAExtractionFieldMap.model_json_schema
-        type: "Pydantic schema-generation class method used by the manifest builder"
       - name: ISDASchedule
         type: "agreement identity, parties, scenario, dates, CSA, Schedule fields, and validation rules"
       - name: Base
@@ -49,4 +45,18 @@ modules:
     god_class: false
     split_candidate: true
     migration_strategy: split
-    notes: "The file combines Pydantic extraction/domain DTOs with a SQLAlchemy persistence mapping. Keep this as an advisory concern split; no target structure is committed."
+    notes: "The file combines generator-owned domain DTOs with a SQLAlchemy persistence mapping. The extraction response wrapper is defined in the extractor package."
+  - name: isda-extraction-response-schema
+    kind: dto
+    source_loc: "src/viruvi_isda_extractor/models.py:10"
+    used_by_units:
+      - field-manifest-build
+    fields:
+      - name: ISDAExtractionFieldMap
+        type: "csa_elections: generator CSAParagraph13; schedule_fields: generator ScheduleFieldMap"
+      - name: ISDAExtractionFieldMap.model_json_schema
+        type: "Pydantic schema-generation class method used by the manifest builder"
+    god_class: false
+    split_candidate: false
+    migration_strategy: keep
+    notes: "The extractor owns the response wrapper and composes generator-owned domain models."

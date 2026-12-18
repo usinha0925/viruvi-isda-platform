@@ -16,8 +16,8 @@ This index is not the full contract. Do not implement from this file alone; foll
   - consume: filter `contracts` by the assigned unit
 - `shared_modules.yaml`
   - who reads: units that reference shared code
-  - use for: fields and types in `viruvi_isda.models`, which is used by batch generation and field-manifest generation
-  - consume: filter modules where `used_by_units` contains the assigned unit; honor `shared_refs[].used_fields` as the field whitelist
+  - use for: shared fields and types in `viruvi_isda_generator.models`, used by batch generation and the extraction response schema
+  - consume: filter modules where `used_by_units` contains the assigned unit; honor `shared_refs[].used_fields` as the field whitelist, including the extractor-owned schema row for field-manifest generation
 - `cross_unit_state.yaml`
   - who reads: the template-build and field-manifest-build workers
   - use for: shared manifest-file flow and invocation-order caveat
@@ -28,7 +28,7 @@ This index is not the full contract. Do not implement from this file alone; foll
 
 ### Unit: `cli-batch-generation`
 
-- external trigger: `python -m viruvi_isda.generator --count ... --format ...`
+- external trigger: `python -m viruvi_isda_generator.generator --count ... --format ...`
 - must read:
   - `units/cli-batch-generation/behavior.yaml` — generation, rendering, repository effects, branch and failure behavior, transaction scope
   - `units/cli-batch-generation/bindings.yaml` — argparse options and repository-mode `.env` settings
@@ -70,7 +70,7 @@ This index is not the full contract. Do not implement from this file alone; foll
   - `units/field-manifest-build/unit_decomposition.yaml` — candidate splits only
 - relevant global rows:
   - filter `wire_contracts.yaml` by `unit: field-manifest-build`
-  - read the `viruvi_isda.models` shared-module row and only use `shared_refs[].used_fields`
+  - read the generator-model and extractor-schema shared-module rows and only use `shared_refs[].used_fields`
   - filter `cross_unit_state.yaml` where `writer.unit` or `reader.unit` is `field-manifest-build`
 - before DONE report: list artifacts read, confirm required `csa_elections`/`schedule_fields` definitions remain present, identify shared-file ordering risks, and provide schema/test evidence.
 

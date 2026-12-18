@@ -1,28 +1,28 @@
 units:
   - name: cli-batch-generation
     trigger: cli
-    trigger_detail: "python -m viruvi_isda.generator --count 1..150 --seed N --format pdf|docx|both [--skip-upload]"
+    trigger_detail: "python -m viruvi_isda_generator.generator --count 1..150 --seed N --format pdf|docx|both [--skip-upload]"
     source_anchors:
-      - path: src/viruvi_isda/generator.py
+      - path: src/viruvi_isda_generator/generator.py
         line: 18
-      - path: src/viruvi_isda/catalog.py
+      - path: src/viruvi_isda_generator/catalog.py
         line: 102
-      - path: src/viruvi_isda/drafting.py
+      - path: src/viruvi_isda_generator/drafting.py
         line: 43
-      - path: src/viruvi_isda/docx_renderer.py
+      - path: src/viruvi_isda_generator/docx_renderer.py
         line: 199
-      - path: src/viruvi_isda/pdf_renderer.py
+      - path: src/viruvi_isda_generator/pdf_renderer.py
         line: 152
-      - path: src/viruvi_isda/repository.py
+      - path: src/viruvi_isda_generator/repository.py
         line: 203
-      - path: src/viruvi_isda/paths.py
+      - path: src/viruvi_isda_generator/paths.py
         line: 5
     exported_signature:
       - method: "dict[str, Any] run(count: int, seed: int = 42, format: Literal['pdf','docx','both'] = 'both', skip_upload: bool = False)"
-        source_loc: "src/viruvi_isda/generator.py:18"
+        source_loc: "src/viruvi_isda_generator/generator.py:18"
         stability: frozen
       - method: "None main()"
-        source_loc: "src/viruvi_isda/generator.py:81"
+        source_loc: "src/viruvi_isda_generator/generator.py:81"
         stability: frozen
     dynamic_entrypoints: []
     depends_on: []
@@ -49,15 +49,15 @@ units:
 
   - name: console-entrypoint-stub
     trigger: cli
-    trigger_detail: "Installed viruvi-isda-platform command maps to viruvi_isda_platform:main and currently prints a greeting."
+    trigger_detail: "Installed viruvi-isda-platform command maps to viruvi_isda_extractor:main and currently prints a greeting."
     source_anchors:
       - path: pyproject.toml
         line: 26
-      - path: src/viruvi_isda_platform/__init__.py
+      - path: src/viruvi_isda_extractor/__init__.py
         line: 1
     exported_signature:
-      - method: "None viruvi_isda_platform.main()"
-        source_loc: "src/viruvi_isda_platform/__init__.py:1"
+      - method: "None viruvi_isda_extractor.main()"
+        source_loc: "src/viruvi_isda_extractor/__init__.py:1"
         stability: frozen
     dynamic_entrypoints: []
     depends_on: []
@@ -91,6 +91,10 @@ units:
     depends_on: []
     shared_refs:
       - module: isda-domain-and-persistence-models
+        used_fields:
+          - CSAParagraph13
+          - ScheduleFieldMap
+      - module: isda-extraction-response-schema
         used_fields:
           - ISDAExtractionFieldMap
           - ISDAExtractionFieldMap.model_json_schema

@@ -11,18 +11,18 @@ from docx.oxml.ns import qn
 from pydantic import ValidationError
 from pypdf import PdfReader, PdfWriter
 
-from viruvi_isda.catalog import generate_schedules
-from viruvi_isda.docx_renderer import render_docx, validate_docx
-from viruvi_isda.drafting import legal_sections, threshold_definition
-from viruvi_isda.models import (
+from viruvi_isda_generator.catalog import generate_schedules
+from viruvi_isda_generator.docx_renderer import render_docx, validate_docx
+from viruvi_isda_generator.drafting import legal_sections, threshold_definition
+from viruvi_isda_generator.models import (
     CSAParagraph13,
     ISDASchedule,
     PartyProfile,
     Scenario,
     ScheduleFieldMap,
 )
-from viruvi_isda.pdf_renderer import apply_watermark, render_pdf, validate_pdf
-from viruvi_isda.repository import upload
+from viruvi_isda_generator.pdf_renderer import apply_watermark, render_pdf, validate_pdf
+from viruvi_isda_generator.repository import repository_folder, upload
 
 
 def test_full_batch_quotas_and_regional_elections() -> None:
@@ -41,8 +41,9 @@ def test_full_batch_quotas_and_regional_elections() -> None:
         text = " ".join(body for _, body in legal_sections(s))
         assert s.agreement_id in text
         if s.scenario == Scenario.COUNTERPARTY_NOVATION:
-            assert s.party_b.legal_name == "Credit Suisse International"
-            assert s.transferee is not None and s.transferee.legal_name == "UBS AG"
+            assert s.party_b.legal_name == "Alpine Harbor Credit International"
+            assert s.transferee is not None
+            assert s.transferee.legal_name == "Meridian Financial AG"
             assert "Exhibit A" in " ".join(title for title, _ in legal_sections(s))
         if s.scenario == Scenario.ASYMMETRIC_TRIGGERS:
             assert s.csa.party_a_threshold > s.csa.party_b_threshold
@@ -274,6 +275,33 @@ def test_upload_sends_individual_alfresco_properties(tmp_path: Path) -> None:
         assert upload(client, "folder", schedule, path) == "synthetic-node"
 
 
+def test_repository_folder_uses_configured_folder_node() -> None:
+    folder_id = "d6aecc2f-756d-4f67-aecc-2f756d9f6754"
+
+    def respond(request: httpx.Request) -> httpx.Response:
+        assert request.method == "GET"
+        assert request.url.path == f"/nodes/{folder_id}"
+        return httpx.Response(200, json={"entry": {"id": folder_id, "isFolder": True}})
+
+    with httpx.Client(
+        base_url="https://alfresco.invalid/", transport=httpx.MockTransport(respond)
+    ) as client:
+        assert repository_folder(client, folder_id) == folder_id
+
+
+def test_repository_folder_rejects_non_folder_node() -> None:
+    def respond(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(200, json={"entry": {"isFolder": False}})
+
+    with (
+        httpx.Client(
+            base_url="https://alfresco.invalid/", transport=httpx.MockTransport(respond)
+        ) as client,
+        pytest.raises(RuntimeError, match="not a folder"),
+    ):
+        repository_folder(client, "not-a-folder")
+
+
 @pytest.mark.parametrize("lei", ["SHORT", "X" * 21, 12345678901234567890])
 def test_party_rejects_invalid_lei(lei: object) -> None:
     payload = generate_schedules(1)[0].party_a.model_dump()
@@ -398,7 +426,9 @@ def test_docx_contains_editable_elections_and_novation(tmp_path: Path) -> None:
         and any("By:" in cell.text for row in table.rows for cell in row.cells)
     ]
     assert signature_blocks
-    assert any("UBS AG" in c.text for t in doc.tables for row in t.rows for c in row.cells)
+    assert any(
+        "Meridian Financial AG" in c.text for t in doc.tables for row in t.rows for c in row.cells
+    )
     assert not doc.sections[0].header.paragraphs[0].text
     assert "SYNTHETIC" in doc.sections[0].footer.paragraphs[0].text
     footer_run = doc.sections[0].footer.paragraphs[0].runs[0]
@@ -407,7 +437,7 @@ def test_docx_contains_editable_elections_and_novation(tmp_path: Path) -> None:
 
 
 def test_local_only_mode_avoids_repository(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    from viruvi_isda import generator
+    from viruvi_isda_generator import generator
 
     monkeypatch.setattr(generator, "OUTPUT_DIR", tmp_path)
 
@@ -426,7 +456,7 @@ def test_isda_template_has_native_text_placeholders() -> None:
 
     template = Path("data/templates/2002-ISDA-Master-Agreement-template.docx")
     manifest = Path("data/templates/2002-ISDA-Master-Agreement-fields.json")
-    extraction_prompt = Path("src/viruvi_isda/prompts/isda-template-extraction.txt")
+    extraction_prompt = Path("src/viruvi_isda_extractor/prompts/isda-template-extraction.txt")
 
     assert template.is_file()
     assert manifest.is_file()

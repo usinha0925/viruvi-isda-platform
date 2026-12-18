@@ -24,6 +24,7 @@ from .models import (
     SchedulePart4Fields,
     SchedulePart5Fields,
 )
+from .synthetic_entities import ENTITY_ALIASES
 
 BOOKING_ENTITIES = (
     PartyProfile(
@@ -58,17 +59,6 @@ BOOKING_ENTITIES = (
 )
 
 
-def counterparty(name: str, jurisdiction: str, code: int) -> PartyProfile:
-    """Identifiers are intentionally synthetic, never represented as verified GLEIF data."""
-    return PartyProfile(
-        legal_name=name,
-        jurisdiction=jurisdiction,
-        governing_law="English Law",
-        currency="USD",
-        lei=f"999900{code:012d}00",
-    )
-
-
 def process_agent(jurisdiction: str, governing_law: str) -> str | None:
     if governing_law == "State of New York" and jurisdiction == "United States":
         return None
@@ -78,14 +68,9 @@ def process_agent(jurisdiction: str, governing_law: str) -> str | None:
     return f"Benchmark Process Services - {location}"
 
 
-COUNTERPARTIES = (
-    counterparty("BlackRock Financial Management, Inc.", "United States", 1),
-    counterparty("Citadel Enterprise Americas LLC", "United States", 2),
-    counterparty("JPMorgan Chase Bank, N.A.", "United States", 3),
-    counterparty("Goldman Sachs International", "England and Wales", 4),
-)
-CREDIT_SUISSE = counterparty("Credit Suisse International", "England and Wales", 5)
-UBS = counterparty("UBS AG", "Switzerland", 6)
+COUNTERPARTIES = tuple(alias.party_profile() for alias in ENTITY_ALIASES[:4])
+CREDIT_SUISSE = ENTITY_ALIASES[4].party_profile()
+UBS = ENTITY_ALIASES[5].party_profile()
 WEIGHTS = (40, 23, 20, 17)
 
 

@@ -1,6 +1,6 @@
 unit: console-entrypoint-stub
 side_effects:
-  - source_loc: "src/viruvi_isda_platform/__init__.py:2"
+  - source_loc: "src/viruvi_isda_extractor/__init__.py:2"
     effect: "Writes a fixed greeting to standard output; it does not call the batch generator."
     must_preserve: true
 branches: []

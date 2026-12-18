@@ -4,7 +4,7 @@
 
 - Python `>=3.12`, declared by `pyproject.toml`.
 - `uv` project/lock workflow and `uv_build>=0.13.13,<0.14.0`.
-- The package uses `src/` layout. The declared console script currently targets a separate greeting-only `main`; batch generation is invoked with `python -m viruvi_isda.generator`.
+- The project uses a `src/` layout with `viruvi_isda_generator` and `viruvi_isda_extractor` packages. The declared console script `viruvi-isda-platform` targets the extractor package's greeting-only `main`; batch generation is invoked with `python -m viruvi_isda_generator.generator`.
 
 ## Declared runtime dependencies
 

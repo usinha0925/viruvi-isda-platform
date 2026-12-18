@@ -16,6 +16,7 @@ from sqlalchemy.orm import Session
 
 from .models import Base, GroundTruthRecord, ISDASchedule
 from .paths import ROOT
+from .synthetic_entities import seed_entity_crosswalk
 
 MIME_TYPES = {
     ".pdf": "application/pdf",
@@ -54,26 +55,11 @@ def api(client: httpx.Client, method: str, path: str, **kwargs: Any) -> dict[str
     return response.json()
 
 
-def repository_folder(client: httpx.Client) -> str:
-    # Resolve from Company Home; never accidentally create Shared under user home.
-    shared = api(client, "GET", "nodes/-root-", params={"relativePath": "Shared"})["entry"]
-    response = client.get(
-        f"nodes/{shared['id']}", params={"relativePath": "Viruvi-ISDA-Repository"}
-    )
-    if response.status_code == 404:
-        return str(
-            api(
-                client,
-                "POST",
-                f"nodes/{shared['id']}/children",
-                json={"name": "Viruvi-ISDA-Repository", "nodeType": "cm:folder"},
-            )["entry"]["id"]
-        )
-    response.raise_for_status()
-    entry = response.json()["entry"]
-    if not entry["isFolder"]:
+def repository_folder(client: httpx.Client, folder_id: str) -> str:
+    entry = api(client, "GET", f"nodes/{folder_id}")["entry"]
+    if entry.get("isFolder") is not True:
         raise RuntimeError("Repository destination is not a folder")
-    return str(entry["id"])
+    return folder_id
 
 
 def upload(client: httpx.Client, folder: str, s: ISDASchedule, path: Path) -> str:
@@ -202,7 +188,13 @@ class Repository:
 @contextmanager
 def connected_repository() -> Iterator[Repository]:
     cfg = dotenv_values(ROOT / ".env")
-    required = ("DATABASE_URL", "ALFRESCO_URL", "ALFRESCO_USER", "ALFRESCO_PASS")
+    required = (
+        "DATABASE_URL",
+        "ALFRESCO_URL",
+        "ALFRESCO_USER",
+        "ALFRESCO_PASS",
+        "ALFRESCO_FOLDER_NODE_ID",
+    )
     if any(not cfg.get(key) for key in required):
         raise ValueError("Missing required .env settings: " + ", ".join(required))
     engine = create_engine(str(cfg["DATABASE_URL"]), hide_parameters=True)
@@ -216,6 +208,11 @@ def connected_repository() -> Iterator[Repository]:
         ) as client:
             api(client, "GET", "types/viruvi:isdaAgreement")
             Base.metadata.create_all(engine)
-            yield Repository(engine, client, repository_folder(client))
+            seed_entity_crosswalk(engine)
+            yield Repository(
+                engine,
+                client,
+                repository_folder(client, str(cfg["ALFRESCO_FOLDER_NODE_ID"])),
+            )
     finally:
         engine.dispose()

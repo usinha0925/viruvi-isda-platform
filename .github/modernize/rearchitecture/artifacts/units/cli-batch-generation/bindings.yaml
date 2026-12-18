@@ -2,49 +2,49 @@ unit: cli-batch-generation
 bindings:
   - type: route-declaration
     name: "--count"
-    source_loc: "src/viruvi_isda/generator.py:83"
-    target: "viruvi_isda.generator.main"
+    source_loc: "src/viruvi_isda_generator/generator.py:83"
+    target: "viruvi_isda_generator.generator.main"
     must_appear_in_target: true
     notes: "Integer from 1 through 150; default 10."
   - type: route-declaration
     name: "--seed"
-    source_loc: "src/viruvi_isda/generator.py:84"
-    target: "viruvi_isda.generator.main"
+    source_loc: "src/viruvi_isda_generator/generator.py:84"
+    target: "viruvi_isda_generator.generator.main"
     must_appear_in_target: true
     notes: "Integer seed; default 42."
   - type: route-declaration
     name: "--format"
-    source_loc: "src/viruvi_isda/generator.py:85"
-    target: "viruvi_isda.generator.main"
+    source_loc: "src/viruvi_isda_generator/generator.py:85"
+    target: "viruvi_isda_generator.generator.main"
     must_appear_in_target: true
     notes: "Choice of pdf, docx, or both; default both."
   - type: route-declaration
     name: "--skip-upload"
-    source_loc: "src/viruvi_isda/generator.py:87"
-    target: "viruvi_isda.generator.main"
+    source_loc: "src/viruvi_isda_generator/generator.py:87"
+    target: "viruvi_isda_generator.generator.main"
     must_appear_in_target: true
     notes: "Boolean flag that disables repository writes."
 runtime_config:
   - key: "DATABASE_URL"
-    source_loc: "src/viruvi_isda/repository.py:205"
+    source_loc: "src/viruvi_isda_generator/repository.py:205"
     source: env
     default_value: "none"
     must_appear_in_target: true
     notes: "Read from repository-root .env only when repository mode is enabled; must select PostgreSQL."
   - key: "ALFRESCO_URL"
-    source_loc: "src/viruvi_isda/repository.py:205"
+    source_loc: "src/viruvi_isda_generator/repository.py:205"
     source: env
     default_value: "none"
     must_appear_in_target: true
     notes: "Read from repository-root .env only when repository mode is enabled."
   - key: "ALFRESCO_USER"
-    source_loc: "src/viruvi_isda/repository.py:205"
+    source_loc: "src/viruvi_isda_generator/repository.py:205"
     source: env
     default_value: "none"
     must_appear_in_target: true
     notes: "Read from repository-root .env only when repository mode is enabled."
   - key: "ALFRESCO_PASS"
-    source_loc: "src/viruvi_isda/repository.py:205"
+    source_loc: "src/viruvi_isda_generator/repository.py:205"
     source: env
     default_value: "none"
     must_appear_in_target: true

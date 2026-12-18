@@ -2,7 +2,7 @@
 
 ## Validated Pydantic model
 
-`src/viruvi_isda/models.py` defines immutable, extra-forbidden Pydantic models. Monetary elections use `Decimal`; currency and several election values use `Literal` constraints.
+`src/viruvi_isda_generator/models.py` defines immutable, extra-forbidden domain Pydantic models. Monetary elections use `Decimal`; currency and several election values use `Literal` constraints. `src/viruvi_isda_extractor/models.py` defines `ISDAExtractionFieldMap`, composing the generator-owned CSA and Schedule models.
 
 - `Scenario`: `CLEAN_ONBOARDING`, `UMBRELLA_LEI_MISMATCH`, `COUNTERPARTY_NOVATION`, or `ASYMMETRIC_TRIGGERS`.
 - `PartyProfile`: legal name, jurisdiction, governing law, currency, exactly 20-character strict LEI, and automatic early-termination election.
@@ -17,8 +17,9 @@
   - Part 3: document-delivery entries.
   - Part 4: notice details, process agents, offices, multibranch elections, calculation agent, credit-support documents/providers, governing law/court, same-day netting, and affiliate treatment.
   - Part 5: regulatory cooperation, recording consent, post-termination setoff, severability, and jury-trial waiver.
-- `ISDAExtractionFieldMap`: extraction-facing nested object requiring both `csa_elections` (`CSAParagraph13`) and `schedule_fields` (`ScheduleFieldMap`).
 - `ISDASchedule`: agreement identity, scenario/date, Party A/B, stated Party B LEI, optional umbrella/novation fields, CSA, cross-default amounts, rating trigger, Schedule field map, scanned flag, and expected audit flags. Its after-validator enforces currency/booking-entity consistency, scenario-specific novation completeness, and the umbrella LEI mismatch rule.
+
+`ISDAExtractionFieldMap` is the extraction-facing nested object requiring both `csa_elections` (`CSAParagraph13`) and `schedule_fields` (`ScheduleFieldMap`).
 
 The test suite checks the field map against all five Schedule parts and compares the JSON Schema `$defs` to the Pydantic `ScheduleFieldMap` and `CSAParagraph13` model fields.
 

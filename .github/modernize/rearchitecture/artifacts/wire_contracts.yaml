@@ -3,10 +3,10 @@ contracts:
     unit: cli-batch-generation
     type: sdk
     stability: frozen
-    source_loc: "src/viruvi_isda/generator.py:18"
+    source_loc: "src/viruvi_isda_generator/generator.py:18"
     contract:
       method: "run(count, seed=42, format='both', skip_upload=False)"
-      path: "python -m viruvi_isda.generator"
+      path: "python -m viruvi_isda_generator.generator"
       request: "count 1..150; integer seed; format pdf|docx|both; optional --skip-upload"
       response: "JSON object with count, format, skip_upload, pdf_count, docx_count, scanned, scenarios, verified_database_rows, verified_alfresco_nodes, and artifact entries (agreement_id, path, node_id)"
       error: "argparse rejects invalid CLI choices; direct run calls raise ValueError; runtime errors in CLI mode exit status 1 and unexpected details are reduced to the exception class."
@@ -19,7 +19,7 @@ contracts:
     unit: cli-batch-generation
     type: file
     stability: must_preserve
-    source_loc: "src/viruvi_isda/generator.py:33"
+    source_loc: "src/viruvi_isda_generator/generator.py:33"
     contract:
       method: "Write"
       path: "data/synthetic_150/{agreement_id}.pdf and .docx"
@@ -35,7 +35,7 @@ contracts:
     unit: cli-batch-generation
     type: sql
     stability: must_preserve
-    source_loc: "src/viruvi_isda/repository.py:130"
+    source_loc: "src/viruvi_isda_generator/repository.py:130"
     contract:
       method: "SQLAlchemy merge and SELECT verification"
       path: "isda_ground_truth"
@@ -51,7 +51,7 @@ contracts:
     unit: cli-batch-generation
     type: rest
     stability: must_preserve
-    source_loc: "src/viruvi_isda/repository.py:49"
+    source_loc: "src/viruvi_isda_generator/repository.py:49"
     contract:
       method: "GET, POST, PUT"
       path: "nodes/-root-, nodes/{folder}/children, nodes/{id}, nodes/{id}/content"
@@ -65,10 +65,10 @@ contracts:
     semantic_divergence:
       - field: "viruvi:executionDate"
         issue: "Python serializes a date as ISO text with UTC midnight for Alfresco's d:date property."
-        source_loc: "src/viruvi_isda/repository.py:30"
+        source_loc: "src/viruvi_isda_generator/repository.py:30"
       - field: "viruvi:partyAThreshold, viruvi:partyBThreshold, viruvi:partyAMta, viruvi:partyBMta, viruvi:partyBIndependentAmount"
         issue: "Decimal values are converted to float for Alfresco metadata."
-        source_loc: "src/viruvi_isda/repository.py:38"
+        source_loc: "src/viruvi_isda_generator/repository.py:38"
   - name: Base extraction manifest file
     unit: template-build
     type: file

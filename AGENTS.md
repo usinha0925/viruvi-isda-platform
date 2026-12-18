@@ -13,7 +13,7 @@ These rules apply throughout this repository.
 - Never hardcode secrets or service URLs. Read configuration from `.env`, and never
   expose secret values in source code, documentation, logs, or command output.
   Fixed XML namespace identifiers belong in the model definition; they are not service URLs.
-- Keep runtime LLM extraction prompts in `src/viruvi_isda/prompts/`.
+- Keep runtime LLM extraction prompts in `src/viruvi_isda_extractor/prompts/`.
   Keep engineering prompt records and setup notes in `docs/prompts/`; runtime code must
   not load extraction prompts from that directory.
 - Execute Python commands directly via .venv/Scripts/python.exe 
